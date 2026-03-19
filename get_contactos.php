@@ -4,6 +4,7 @@ require_once 'conexion.php';
 try {
     $query = "SELECT 
                 s.id, 
+                s.zone_id,
                 s.center, 
                 s.name, 
                 s.service, 
@@ -13,6 +14,7 @@ try {
                 s.boss, 
                 s.email,
                 z.area_code,
+                z.phone,
                 z.coordinator 
             FROM store s LEFT JOIN zone z ON s.zone_id = z.id 
             ORDER BY z.area_code ASC, s.name ASC";
