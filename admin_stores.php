@@ -39,7 +39,7 @@ try {
             }
 
             $sql = "UPDATE store SET
-                    center = ?, zone_id = ?, name = ?, service = ?, address = ?, city = ?, boss = ?, email = ?
+                    center = ?, zone_id = ?, name = ?, service = ?, address = ?, city = ?, manager = ?, boss = ?, email = ?
                     WHERE id = ?";
             $stmt = $conn->prepare($sql);
 
