@@ -44,7 +44,7 @@ try {
             $targetPath = $uploadDir . $fileName;
 
             if (move_uploaded_file($_FILES['file']['tmp_name'], $targetPath)) {
-                $url_archive = 'http://localhost:8000/uploads/' . $fileName;
+                $url_archive = $_ENV['API_URL'] . '/uploads/' . $fileName;
             } else {
                 throw new Exception("Error interno al mover el archivo a la carpeta final.");
             }
