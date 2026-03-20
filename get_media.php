@@ -8,7 +8,7 @@ try {
     $results = $stmt->fetchAll();
 
     echo json_encode(array(
-        "state" => "success",
+        "status" => "success",
         "data" => $results
     ));
 
