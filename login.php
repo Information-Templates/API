@@ -5,7 +5,7 @@ use Firebase\JWT\JWT;
 
 $inputJSON = file_get_contents('php://input');
 $data = json_decode($inputJSON, TRUE);
-$method = $_SERVER['REQUEST_METHOS'];
+$method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'POST') {
     $user = $data['user'] ?? '';

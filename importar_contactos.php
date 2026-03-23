@@ -3,7 +3,7 @@
 require_once 'conexion.php';
 
 // Abrimos el archivo CSV
-$archivo_csv = 'data de tiendas.csv';
+$archivo_csv = 'data_tiendas.csv';
 
 if (($handle = fopen($archivo_csv, "r")) !== FALSE) {
     

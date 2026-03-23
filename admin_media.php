@@ -8,6 +8,24 @@ try {
         $id = $_GET['id'] ?? null;
         if (!$id) throw new Exception("Se requiere el ID.");
 
+        $stmt_get = $conn->prepare("SELECT url_archive FROM media WHERE id = ?");
+        $stmt_get->execute([$id]);
+        $file = $stmt_get->fetch(PDO::FETCH_ASSOC);
+
+        if ($file) {
+            $oldUrl = $file['url_archive'];
+
+            if (strpos($oldUrl, 'uploads/') !== false) {
+                $filename = basename($oldUrl);
+
+                $uploadDir = '../../uploads/';
+                $filePath = $uploadDir . $filename;
+
+                if (file_exists($filePath)) {
+                    unlink($filePath);
+                }
+            }
+        }
 
         $sql = "DELETE FROM media WHERE id = ?";
         $stmt = $conn->prepare($sql);
@@ -50,12 +68,30 @@ try {
             }
         }
 
-        if ($id && $id !== 'null' && $id !== '') {
+        if ($id && $id !== 'null' && $id !== '') { // Edit
+            $stmt_get_old = $conn->prepare("SELECT url_archive FROM media WHERE id = ?");
+            $stmt_get_old->execute([$id]);
+            $oldFile = $stmt_get_old->fetch(PDO::FETCH_ASSOC);
+
+            if ($oldFile) {
+                $oldUrl = $oldFile['url_archive'] ?? '';
+                
+                if ($oldUrl !== '' && $oldUrl !== $url_archive && strpos($oldUrl, 'uploads/') !== false) {
+                    $oldFileName = basename($oldUrl);
+                    $oldFilePath = __DIR__ . '/uploads/' . $oldFileName;
+
+                    if (file_exists($oldFilePath)) {
+                        unlink($oldFilePath);
+                    }
+                }
+            }
+
             $sql = "UPDATE media SET title = ?, description = ?, file_type = ?, url_archive = ? WHERE id = ?";
             $stmt = $conn->prepare($sql);
             $stmt->execute([$title, $description, $file_type, $url_archive, $id]);
             echo json_encode(["status" => "success", "message" => "Recurso actualizado"]);
-        } else {
+
+        } else { //CREATE
             $sql = "INSERT INTO media (title, description, file_type, url_archive) VALUES (?, ?, ?, ?)";
             $stmt = $conn->prepare($sql);
             $stmt->execute([$title, $description, $file_type, $url_archive]);
