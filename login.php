@@ -8,21 +8,21 @@ $data = json_decode($inputJSON, TRUE);
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'POST') {
-    $user = $data['user'] ?? '';
+    $email = $data['email'] ?? '';
     $password = $data['password'] ?? '';
 
-    if (empty($user) || empty($password)) {
-        echo json_encode(["status" => "error", "message" => "Usuario y Contraseña requeridos."]);
+    if (empty($email) || empty($password)) {
+        echo json_encode(["status" => "error", "message" => "Correo y Contraseña requeridos."]);
         exit;
     }
 
     try {
-        $sql = "SELECT id, firstname, user, password FROM admin WHERE user = ?";
+        $sql = "SELECT id, firstname, role, password FROM users WHERE email = ?";
         $stmt = $conn->prepare($sql);
-        $stmt->execute([$user]);
-        $admin = $stmt->fetch(PDO::FETCH_ASSOC);
+        $stmt->execute([$email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($admin && password_verify($password, $admin['password'])) {
+        if ($user && password_verify($password, $user['password'])) {
             $secret_key = $_ENV['JWT_SECRET'];
 
             $issuedAt = time();
@@ -33,8 +33,8 @@ if ($method === 'POST') {
                 'exp' => $expirationTime,
                 'iss' => $_ENV['API_URL'],
                 'data' => [
-                    'id' => $admin['id'],
-                    'user' => $admin['user']
+                    'id' => $user['id'],
+                    'role' => $user['role']
                 ]
             ];
 
@@ -43,7 +43,7 @@ if ($method === 'POST') {
             echo json_encode([
                 "status" => "success",
                 "token" => $jwt,
-                "firstname" => $admin['firstname']
+                "firstname" => $user['firstname']
             ]);
         } else {
             echo json_encode(["status" => "error", "message" => "Credenciales incorrectas."]);
